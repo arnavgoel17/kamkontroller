@@ -71,4 +71,11 @@ target_compile_definitions(kamkontroller PRIVATE KAM_VERSION="${PROJECT_VERSION}
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_executable(kamkontroller-selftest tools/selftest.cpp)
     target_link_libraries(kamkontroller-selftest PRIVATE kamcore)
+else()
+    # Qt Multimedia capture error handling tests.
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Test)
+    enable_testing()
+    add_executable(kamkontroller-tests tests/captureengine_test.cpp)
+    target_link_libraries(kamkontroller-tests PRIVATE kamcore Qt6::Test)
+    add_test(NAME kamkontroller-tests COMMAND kamkontroller-tests)
 endif()

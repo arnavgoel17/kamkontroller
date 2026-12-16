@@ -116,6 +116,13 @@ A build produces:
 
 - `build/kamkontroller` — the Qt application
 - `build/kamkontroller-selftest` — the hardware end-to-end test executable
+- `build/kamkontroller-tests` — Qt Multimedia capture error tests on Windows and macOS
+
+Run the Qt Multimedia capture error tests with:
+
+```sh
+ctest --test-dir build --output-on-failure
+```
 
 Install only the application with:
 

@@ -87,7 +87,7 @@ Keep capture and media code independent from Qt Widgets when practical. UI behav
 6. Update README or other documentation for user-visible options, requirements, defaults, or workflows.
 7. Add or update hardware self-test coverage when capture or recording behavior changes.
 
-CMake builds `kamcore` as a static library and the application with `-Wall -Wextra`. Do not introduce warnings in the default build. There is currently no CTest test registration, so test results should be reported explicitly.
+CMake builds `kamcore` as a static library and the application with `-Wall -Wextra`. Do not introduce warnings in the default build. The Qt Multimedia capture tests are registered with CTest on Windows and macOS (`ctest --test-dir build --output-on-failure`); the Linux hardware self-test is not registered with CTest, so its results should be reported explicitly.
 
 ## Hardware Testing
 

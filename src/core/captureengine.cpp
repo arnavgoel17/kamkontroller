@@ -69,9 +69,12 @@ bool CaptureEngine::start(const StreamRequest &request, std::string *error)
     }
 
     const uint64_t generation = m_generation;
-    connect(camera, &QCamera::errorOccurred, this, [this, camera, generation](QCamera::Error cameraError) {
+    connect(camera, &QCamera::errorOccurred, this,
+            [this, camera, generation](QCamera::Error cameraError, const QString &errorString) {
         Q_UNUSED(cameraError);
-        QString detail = camera->errorString().trimmed();
+        QString detail = errorString.trimmed();
+        if (detail.isEmpty())
+            detail = camera->errorString().trimmed();
         if (detail.isEmpty())
             detail = QStringLiteral("Camera error");
         m_running = false;
