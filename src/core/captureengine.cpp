@@ -56,6 +56,36 @@ bool CaptureEngine::start(const StreamRequest &request, std::string *error)
     }
 
     auto *camera = new QCamera(device, this);
+    if (!camera->isAvailable()) {
+        QString detail = camera->errorString().trimmed();
+        if (detail.isEmpty()) {
+            detail = QStringLiteral(
+                "Camera is unavailable. Check camera permissions or close other applications using it.");
+        }
+        if (error)
+            *error = detail.toStdString();
+        delete camera;
+        return false;
+    }
+
+    const uint64_t generation = m_generation;
+    connect(camera, &QCamera::errorOccurred, this, [this, camera, generation](QCamera::Error cameraError) {
+        Q_UNUSED(cameraError);
+        QString detail = camera->errorString().trimmed();
+        if (detail.isEmpty())
+            detail = QStringLiteral("Camera error");
+        m_running = false;
+        QMetaObject::invokeMethod(
+            this,
+            [this, generation, detail] {
+                if (generation == m_generation) {
+                    m_running = false;
+                    emit streamFailed(detail);
+                }
+            },
+            Qt::QueuedConnection);
+    });
+
     auto *session = new QMediaCaptureSession(this);
     auto *sink = new QVideoSink(this);
     session->setCamera(camera);
@@ -96,6 +126,15 @@ bool CaptureEngine::start(const StreamRequest &request, std::string *error)
     m_running = true;
     m_stopRequested = false;
     camera->start();
+    if (camera->error() != QCamera::NoError) {
+        QString detail = camera->errorString().trimmed();
+        if (detail.isEmpty())
+            detail = QStringLiteral("Camera failed to start");
+        if (error)
+            *error = detail.toStdString();
+        stop(); // also invalidates any queued failure from this attempt
+        return false;
+    }
     qCInfo(lcCapture, "started Qt Multimedia camera %s", request.device.c_str());
     return true;
 #else
@@ -138,6 +177,7 @@ bool CaptureEngine::start(const StreamRequest &request, std::string *error)
 void CaptureEngine::stop()
 {
 #ifndef __linux__
+    ++m_generation; // ignore failures queued by a camera that is being torn down
     if (m_camera) {
         auto *camera = static_cast<QCamera *>(m_camera);
         camera->stop();
