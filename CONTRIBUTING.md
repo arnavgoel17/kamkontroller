@@ -25,6 +25,18 @@ Do not submit private footage, personal data, or unredacted device logs. Search 
 
 For substantial features or behavior changes, open an issue first. Changes to V4L2 controls, stream negotiation, recording formats, output paths, or Qt event behavior can affect many cameras and should be discussed before implementation.
 
+## Issue Assignment
+
+Do not start work on an issue or submit a pull request for an issue until a maintainer has assigned that issue to you.
+
+Before working:
+
+1. Comment on the issue to confirm that a maintainer expects an implementation.
+2. Wait for a maintainer to assign the issue to you.
+3. Discuss the scope, approach, and acceptance criteria in the issue before writing code.
+
+Unassigned work may be closed or duplicated by another contributor's work.
+
 ## Development Environment
 
 KamKontroller requires:
@@ -79,15 +91,27 @@ Keep capture and media code independent from Qt Widgets when practical. UI behav
 
 ## Making a Change
 
-1. Create a focused branch.
-2. Keep the pull request limited to one behavior or closely related set of improvements.
-3. Follow the surrounding style: four-space indentation, descriptive names, `#pragma once` headers, and Qt camelCase APIs.
-4. Keep thread ownership and synchronization explicit. Capture, UI, recorder, and encoder code have separate threads.
-5. Preserve graceful shutdown and recording finalization behavior.
-6. Update README or other documentation for user-visible options, requirements, defaults, or workflows.
-7. Add or update hardware self-test coverage when capture or recording behavior changes.
+Every code contribution must be tested as running application behavior, not only compiled.
 
-CMake builds `kamcore` as a static library and the application with `-Wall -Wextra`. Do not introduce warnings in the default build. There is currently no CTest test registration, so test results should be reported explicitly.
+Required work includes:
+
+1. Create a focused branch.
+2. Build and launch KamKontroller.
+3. Reproduce the original problem or exercise the new feature.
+4. Add or update an automated test suite when the change affects logic or behavior.
+5. Run the automated tests and the application before submitting.
+6. Document hardware requirements and camera models used for testing.
+7. Update README or other documentation for user-visible changes.
+8. Keep thread ownership and synchronization explicit.
+
+If the change touches code, including bug fixes, features, refactors, UI behavior, capture, encoding, recording, or tests, it must include both:
+
+- A running application test appropriate to the change.
+- A regression or feature test covering the changed behavior.
+
+A pull request that does not add an automated test must explain exactly why testing is not feasible. Documentation-only or configuration-only changes are exempt unless they affect executable behavior.
+
+CMake builds `kamcore` as a static library with `-Wall -Wextra`. Do not introduce compiler warnings. Test results must be reported explicitly.
 
 ## Hardware Testing
 
@@ -152,18 +176,42 @@ Camera drivers can expose unusual or contradictory values. Preserve the followin
 
 ## Pull Requests
 
-A good pull request includes:
+Pull request titles must begin with a category that matches the change:
 
-- A clear title describing the user-visible or technical change.
-- The problem being solved and the approach used.
+- `bug:` for bug fixes
+- `feat:` for new features
+- `docs:` for documentation
+- `test:` for tests
+- `refactor:` for internal restructuring
+- `perf:` for performance improvements
+- `ci:` for CI changes
+- `build:` for build-system changes
+- `chore:` for maintenance
+
+Examples:
+
+```text
+bug: prevent recording shutdown crash
+feat: add custom preview filters
+docs: improve Linux setup instructions
+test: cover Matroska finalization
+```
+
+A pull request must correspond to an issue assigned to the contributor. It must include:
+
+- The assigned issue number.
+- A clear title using the appropriate prefix.
+- The problem being solved and the implementation approach.
 - Relevant source files or modules.
 - Build commands and compiler/build type used.
-- Manual test results and camera details when hardware was involved.
+- Automated test commands and results.
+- Manual application testing results.
+- Camera model and behavior for hardware tests.
 - Self-test output when capture or recording code changed.
-- Screenshots or short recordings for meaningful UI changes, without private footage or personal information.
+- Screenshots or recordings for meaningful UI changes, without private footage or personal information.
 - A note if hardware or H.264 testing could not be completed.
 
-Keep unrelated cleanup out of the same pull request. Before submitting, build from a clean or representative build directory and check for warnings or generated-file changes.
+Do not submit unrelated cleanup or multiple unrelated fixes in the same pull request. Build and test from a clean or representative build directory before submission.
 
 ## Reporting Security Issues
 
