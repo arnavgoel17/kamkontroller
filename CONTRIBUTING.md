@@ -2,7 +2,7 @@
 
 Thank you for helping improve KamKontroller. Bug reports, fixes, documentation improvements, tests, and focused features are welcome.
 
-if you are from osdc, please claim this issue in osdc site before proceeding.
+if you are from osdc, please claim the issue in osdc site before proceeding.
 
 ## Ways to Contribute
 
