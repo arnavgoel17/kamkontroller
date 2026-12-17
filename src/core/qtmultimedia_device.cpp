@@ -1,6 +1,7 @@
 #include "v4l2device.h"
 
 #include <QMediaDevices>
+#include <QCameraDevice>
 #include <QByteArray>
 
 namespace kam {
@@ -16,6 +17,21 @@ std::string fourccToString(uint32_t fourcc)
 bool isSupportedPixelFormat(uint32_t)
 {
     return true;
+}
+
+bool Control::readOnly() const
+{
+    return flags & 0x0006u; // V4L2_CTRL_FLAG_GRABBED | V4L2_CTRL_FLAG_READ_ONLY
+}
+
+bool Control::inactive() const
+{
+    return flags & 0x0011u; // V4L2_CTRL_FLAG_DISABLED | V4L2_CTRL_FLAG_INACTIVE
+}
+
+bool Control::writable() const
+{
+    return !readOnly() && !inactive();
 }
 
 std::vector<DeviceInfo> enumerateDevices()

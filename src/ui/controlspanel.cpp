@@ -2,9 +2,7 @@
 
 #include "core/log.h"
 #include "core/platform_fourcc.h"
-#ifdef __linux__
 #include <QSocketNotifier>
-#endif
 
 #include <QCheckBox>
 #include <QComboBox>

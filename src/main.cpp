@@ -28,8 +28,6 @@ int main(int argc, char *argv[])
     sigaddset(&quitSignals, SIGHUP);
     pthread_sigmask(SIG_BLOCK, &quitSignals, nullptr);
     const int signalFd = signalfd(-1, &quitSignals, SFD_CLOEXEC | SFD_NONBLOCK);
-#else
-    const int signalFd = -1;
 #endif
 
     QApplication application(argc, argv);
